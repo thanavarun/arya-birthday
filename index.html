@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Countdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="page-hero">
+
+<div class="floating-overlay" id="floatingOverlay" aria-hidden="true"></div>
+
+<div class="hero">
+  <h1 class="hero-title">happy birthday,<br>arya.</h1>
+  <p class="subheading">
+    it's finally time for
+    <span class="emphasis-wrap">
+      <span class="emphasis">our</span>
+      <svg class="arrow-fan" viewBox="0 0 200 70" preserveAspectRatio="xMidYMax meet">
+        <defs>
+          <marker id="arrow-tip" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 Z" fill="#cda454"/>
+          </marker>
+        </defs>
+        <path d="M40,62 Q55,25 74,11" marker-end="url(#arrow-tip)"/>
+        <path d="M100,64 Q100,30 100,11" marker-end="url(#arrow-tip)"/>
+        <path d="M160,62 Q145,25 126,11" marker-end="url(#arrow-tip)"/>
+      </svg>
+    </span>
+    special day
+  </p>
+</div>
+
+<div id="timer">
+  <div class="mickey-badge">
+    <div class="mickey-ears"><span></span><span></span></div>
+    <div class="mickey-face"><span id="days">00</span></div>
+    <label>days</label>
+  </div>
+  <div class="mickey-badge">
+    <div class="mickey-ears"><span></span><span></span></div>
+    <div class="mickey-face"><span id="hours">00</span></div>
+    <label>hours</label>
+  </div>
+  <div class="mickey-badge">
+    <div class="mickey-ears"><span></span><span></span></div>
+    <div class="mickey-face"><span id="minutes">00</span></div>
+    <label>minutes</label>
+  </div>
+  <div class="mickey-badge">
+    <div class="mickey-ears"><span></span><span></span></div>
+    <div class="mickey-face"><span id="seconds">00</span></div>
+    <label>seconds</label>
+  </div>
+</div>
+
+<p class="signoff handwritten">
+  i spent a lot of time on this<br>
+  i hope you like it
+</p>
+
+<script>
+  // Floating background overlay: quiet, low-opacity phrases drifting
+  // upward across the page, like the classic hearts/stars ambient effect,
+  // just built out of words instead of glyphs.
+  (function () {
+    const phrases = [
+      "cockroach", "monkey", "fatty", "shut up", "ok arya",
+      "okay thanav", "our brother", "yes ma'am", "ur so cool",
+      "don't hurt me", "i'm blushing", "ur smiling", "b positive",
+      "sussy", "mhm"
+    ];
+    const overlay = document.getElementById('floatingOverlay');
+    if (!overlay) return;
+
+    const COUNT = 26;
+
+    // Build a randomized queue long enough to cover COUNT items, reshuffling
+    // the phrase list each pass so it never repeats in the same order twice.
+    function buildOrder(n) {
+      const out = [];
+      while (out.length < n) {
+        const shuffled = [...phrases];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        out.push(...shuffled);
+      }
+      return out.slice(0, n);
+    }
+
+    const order = buildOrder(COUNT);
+
+    order.forEach((word, i) => {
+      const el = document.createElement('span');
+      el.textContent = word;
+
+      const duration = (18 + Math.random() * 16);   // 18s - 34s per rise
+      const delay = -(Math.random() * duration);     // negative = already mid-flight on load
+      const size = (0.7 + Math.random() * 0.75);      // 0.7rem - 1.45rem
+      const left = Math.random() * 96;                // keep clear of edges
+      const drift = Math.round(Math.random() * 90 - 45); // px of horizontal sway
+      const peak = (0.07 + Math.random() * 0.13);     // low, "watermark" opacity
+
+      el.style.left = left.toFixed(1) + '%';
+      el.style.fontSize = size.toFixed(2) + 'rem';
+      el.style.animationDuration = duration.toFixed(1) + 's';
+      el.style.animationDelay = delay.toFixed(1) + 's';
+      el.style.setProperty('--drift', drift + 'px');
+      el.style.setProperty('--peak-opacity', peak.toFixed(2));
+      el.style.color = (i % 2 === 0) ? 'var(--gold)' : 'var(--rose)';
+
+      overlay.appendChild(el);
+    });
+  })();
+</script>
+
+<script>
+  // Target: July 7, 2026, 00:00:00 GST (UTC+4)
+  // Dev override: add ?dev=1 to the URL to test the countdown-to-redirect
+  // flow in 5 seconds instead of waiting for the real date.
+  const params = new URLSearchParams(window.location.search);
+  const TARGET = params.get('dev') === '1'
+    ? Date.now() + 5000
+    : new Date('2026-07-07T00:00:00+04:00').getTime();
+
+  const daysEl = document.getElementById('days');
+  const hoursEl = document.getElementById('hours');
+  const minutesEl = document.getElementById('minutes');
+  const secondsEl = document.getElementById('seconds');
+
+  function pad(num, len) {
+    return String(num).padStart(len, '0');
+  }
+
+  function tick() {
+    const diff = TARGET - Date.now();
+
+    if (diff <= 0) {
+      window.location.href = 'page2.html';
+      return;
+    }
+
+    const days = Math.floor(diff / 86400000);
+    const hours = Math.floor((diff % 86400000) / 3600000);
+    const minutes = Math.floor((diff % 3600000) / 60000);
+    const seconds = Math.floor((diff % 60000) / 1000);
+
+    daysEl.textContent = pad(days, 2);
+    hoursEl.textContent = pad(hours, 2);
+    minutesEl.textContent = pad(minutes, 2);
+    secondsEl.textContent = pad(seconds, 2);
+  }
+
+  tick();
+  setInterval(tick, 250);
+</script>
+
+</body>
+</html>
